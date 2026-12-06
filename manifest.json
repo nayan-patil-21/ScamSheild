@@ -1,0 +1,17 @@
+{
+    "manifest_version": 3,
+    "name": "ScamShield Auto-Guard",
+    "version": "1.0",
+    "description": "Automatically extracts and scans incoming messages for phishing and scams in real time.",
+    "content_scripts": [
+        {
+            "matches": [
+                "<all_urls>"
+            ],
+            "js": [
+                "content.js"
+            ],
+            "run_at": "document_idle"
+        }
+    ]
+}

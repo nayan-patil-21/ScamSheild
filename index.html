@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ScamShield — Smart Phishing & Scam Detector</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: #0f172a;
+            color: #f8fafc;
+            min-height: 100vh;
+            padding: 24px 16px;
+        }
+
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            background: #2563eb;
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            font-size: 22px;
+        }
+
+        h1 {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        .badge-live {
+            background: #064e3b;
+            color: #34d399;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 22px;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #cbd5e1;
+        }
+
+        textarea {
+            width: 100%;
+            height: 130px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 14px;
+            color: #f8fafc;
+            font-size: 0.95rem;
+            resize: vertical;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: #3b82f6;
+        }
+
+        .samples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 12px 0 18px;
+            align-items: center;
+        }
+
+        .samples span {
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        .sample-btn {
+            background: #0f172a;
+            color: #93c5fd;
+            border: 1px solid #1d4ed8;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            cursor: pointer;
+        }
+
+        .sample-btn:hover {
+            background: #1e3a8a;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-clear {
+            background: #334155;
+            color: #e2e8f0;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .btn-clear:hover {
+            background: #475569;
+        }
+
+        .result {
+            display: none;
+        }
+
+        .score-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .verdict {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .score-pill {
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .meter-bg {
+            width: 100%;
+            height: 12px;
+            background: #0f172a;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 18px;
+        }
+
+        .meter-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .flags-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #94a3b8;
+            margin-bottom: 10px;
+        }
+
+        .flag-list {
+            list-style: none;
+            display: grid;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .flag-item {
+            background: #0f172a;
+            border-left: 4px solid #ef4444;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .safe-item {
+            background: #0f172a;
+            border-left: 4px solid #10b981;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .advice-box {
+            background: #0f172a;
+            padding: 14px;
+            border-radius: 10px;
+            border: 1px solid #334155;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: #cbd5e1;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">🛡️</div>
+                <div>
+                    <h1>ScamShield</h1>
+                    <div class="subtitle">Real-Time Phishing, Fraud & Scam Message Analyzer</div>
+                </div>
+            </div>
+            <div class="badge-live">● Offline Engine Ready</div>
+        </header>
+
+        <div class="card">
+            <label for="msgInput">Paste any suspicious SMS, WhatsApp message, Email, or Link:</label>
+            <textarea id="msgInput"
+                placeholder="Example: URGENT! Your bank account will be blocked in 2 hours. Click http://bit.ly/verify-kyc now and enter OTP..."></textarea>
+
+            <div class="samples">
+                <span>Try demo samples:</span>
+                <button class="sample-btn" onclick="loadSample('bank')">Fake Bank KYC</button>
+                <button class="sample-btn" onclick="loadSample('job')">Part-Time Job Scam</button>
+                <button class="sample-btn" onclick="loadSample('safe')">Genuine Message</button>
+            </div>
+
+            <div class="actions">
+                <button class="btn-primary" onclick="scanMessage()">🔍 Analyze Message Risk</button>
+                <button class="btn-clear" onclick="clearAll()">Clear</button>
+            </div>
+        </div>
+
+        <div id="resultCard" class="card result">
+            <div class="score-header">
+                <div id="verdictText" class="verdict">High Risk Scam Detected</div>
+                <div id="scorePill" class="score-pill">Risk: 85%</div>
+            </div>
+
+            <div class="meter-bg">
+                <div id="meterFill" class="meter-fill"></div>
+            </div>
+
+            <div class="flags-title">Detection Breakdown</div>
+            <ul id="flagList" class="flag-list"></ul>
+
+            <div class="advice-box" id="adviceBox"></div>
+        </div>
+    </div>
+
+    <script>
+        const samples = {
+            bank: "URGENT: Dear customer, your SBI YONO account will be suspended today! Update your PAN & KYC immediately at http://bit.ly/kyc-update-now or share OTP to avoid block.",
+            job: "Congratulations! You are selected for a Work-From-Home part-time job. Earn Rs. 5000/day just by liking YouTube videos! Click wa.me/919999900000 to claim your joining bonus now.",
+            safe: "Hi team, reminder that our project review meeting is scheduled for tomorrow at 11:00 AM in Conference Room B. Please bring your updated slides."
+        };
+
+        function loadSample(type) {
+            document.getElementById("msgInput").value = samples[type];
+            scanMessage();
+        }
+
+        function clearAll() {
+            document.getElementById("msgInput").value = "";
+            document.getElementById("resultCard").style.display = "none";
+        }
+
+        function scanMessage() {
+            const text = document.getElementById("msgInput").value.trim();
+            if (!text) return alert("Please paste a message or click one of the demo sample buttons first.");
+
+            const lower = text.toLowerCase();
+            let score = 0;
+            const flags = [];
+
+            // Rule 1: Artificial Urgency
+            const urgencyWords = ["urgent", "immediately", "suspended", "blocked", "within 24 hours", "today", "expire", "last warning"];
+            if (urgencyWords.some(w => lower.includes(w))) {
+                score += 25;
+                flags.push("Creates artificial panic or urgency to rush you into clicking without thinking.");
+            }
+
+            // Rule 2: Sensitive Info / Credential Harvesting
+            const sensitiveWords = ["otp", "pin", "password", "cvv", "kyc", "pan card", "bank account", "verify your account"];
+            if (sensitiveWords.some(w => lower.includes(w))) {
+                score += 30;
+                flags.push("Requests sensitive banking, KYC, or OTP credentials—legitimate organizations never ask for these via message.");
+            }
+
+            // Rule 3: Too-Good-To-Be-True Rewards / Jobs
+            const baitWords = ["congratulations", "lottery", "winner", "bonus", "earn rs", "part-time job", "free gift", "selected for"];
+            if (baitWords.some(w => lower.includes(w))) {
+                score += 25;
+                flags.push("Uses unrealistic financial rewards or unsolicited job offers as social-engineering bait.");
+            }
+
+            // Rule 4: Suspicious or Shortened Links
+            const linkPatterns = ["http://", "bit.ly", "tinyurl", "wa.me", ".xyz", ".top", "click here", "update-now"];
+            if (linkPatterns.some(w => lower.includes(w))) {
+                score += 20;
+                flags.push("Contains an unverified, shortened, or non-HTTPS link designed to hide the real destination.");
+            }
+
+            score = Math.min(score, 98);
+            if (score === 0) score = 5;
+
+            renderResult(score, flags);
+        }
+
+        function renderResult(score, flags) {
+            const card = document.getElementById("resultCard");
+            const verdict = document.getElementById("verdictText");
+            const pill = document.getElementById("scorePill");
+            const fill = document.getElementById("meterFill");
+            const list = document.getElementById("flagList");
+            const advice = document.getElementById("adviceBox");
+
+            card.style.display = "block";
+            pill.textContent = `Risk Score: ${score}%`;
+            fill.style.width = `${score}%`;
+
+            if (score >= 60) {
+                verdict.textContent = "🚨 High Risk: Likely Scam / Phishing";
+                verdict.style.color = "#f87171";
+                pill.style.background = "#7f1d1d";
+                pill.style.color = "#fecaca";
+                fill.style.background = "#ef4444";
+                advice.innerHTML = "<strong>Recommended Action:</strong> Do NOT click any links or reply. Block the sender immediately and report the message on the national cybercrime portal (1930).";
+            } else if (score >= 25) {
+                verdict.textContent = "⚠️ Moderate Risk: Suspicious Elements Found";
+                verdict.style.color = "#fbbf24";
+                pill.style.background = "#78350f";
+                pill.style.color = "#fde68a";
+                fill.style.background = "#f59e0b";
+                advice.innerHTML = "<strong>Recommended Action:</strong> Verify the sender through an official app or website before taking any action.";
+            } else {
+                verdict.textContent = "✅ Low Risk: Appears Safe";
+                verdict.style.color = "#34d399";
+                pill.style.background = "#064e3b";
+                pill.style.color = "#a7f3d0";
+                fill.style.background = "#10b981";
+                advice.innerHTML = "<strong>Recommended Action:</strong> No common phishing triggers detected, though you should always stay cautious with unknown senders.";
+            }
+
+            if (flags.length > 0) {
+                list.innerHTML = flags.map(f => `<li class="flag-item">🚩 ${f}</li>`).join("");
+            } else {
+                list.innerHTML = `<li class="safe-item">✔️ No urgency triggers, credential requests, or suspicious links detected.</li>`;
+            }
+        }
+    </script>
+</body>
+
+</html>
